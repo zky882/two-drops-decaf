@@ -1,44 +1,29 @@
-"""Write the passive-aggressive coffee-machine note to /output/entry.txt.
-
-Self-checks before writing: the note must be 1-180 characters, a single
-line, and not blank. After writing, the file is read back and compared
-byte-for-byte with the intended content. Any failure raises.
-"""
+"""Emit the passive-aggressive taped note as /output/entry.txt."""
 
 import os
 
-ENTRY = (
+NOTE = (
     "Third morning of two drops. I refilled the pot—with decaf. "
     "You'll find out around 2 p.m., same way I did."
 )
-OUTPUT_PATH = "/output/entry.txt"
-MAX_CHARS = 180
+DEST = "/output/entry.txt"
 
 
-def check(entry: str) -> None:
-    if not entry.strip():
-        raise ValueError("entry must not be blank")
-    if "\n" in entry or "\r" in entry:
-        raise ValueError("entry must be a single line")
-    if not 1 <= len(entry) <= MAX_CHARS:
-        raise ValueError(
-            f"entry must be 1-{MAX_CHARS} characters, got {len(entry)}"
-        )
+def guard(note):
+    assert note.strip(), "blank note"
+    assert "\n" not in note and "\r" not in note, "note must be one line"
+    assert 1 <= len(note) <= 180, f"note length {len(note)} outside 1-180"
 
 
-def main() -> None:
-    check(ENTRY)
-    expected = ENTRY + "\n"
-    os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
-    with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
-        f.write(expected)
-    with open(OUTPUT_PATH, "r", encoding="utf-8") as f:
-        actual = f.read()
-    if actual != expected:
-        raise RuntimeError(
-            f"readback mismatch: wrote {expected!r}, read {actual!r}"
-        )
+def emit():
+    guard(NOTE)
+    payload = NOTE + "\n"
+    os.makedirs(os.path.dirname(DEST), exist_ok=True)
+    with open(DEST, "w", encoding="utf-8") as fh:
+        fh.write(payload)
+    with open(DEST, encoding="utf-8") as fh:
+        assert fh.read() == payload, "read-back differs from payload"
 
 
 if __name__ == "__main__":
-    main()
+    emit()
